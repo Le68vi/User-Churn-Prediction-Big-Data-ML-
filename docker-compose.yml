@@ -1,0 +1,46 @@
+
+services:
+  spark-master:
+    build: .
+    image: spark-with-libs
+    container_name: spark-master
+    working_dir: /opt/spark/work-dir
+    environment:
+      - SPARK_MODE=master
+    ports:
+      - "8080:8080"  # Spark UI
+      - "7077:7077"  # Master port
+      - "4040:4040" #Application UI
+    command: ["/opt/spark/bin/spark-class", "org.apache.spark.deploy.master.Master"]
+    volumes:
+      - C:/Users/mukul/OneDrive/Desktop/man/P2/spark-cluster-project:/opt/spark/work-dir
+      - C:/Users/mukul/OneDrive/Desktop/man/P2/spark-cluster-project/scripts:/opt/spark/work-dir/scripts
+  spark-worker:
+    build: .
+    image: spark-with-libs
+    container_name: spark-worker-1
+    working_dir: /opt/spark/work-dir
+    depends_on:
+      - spark-master
+    environment:
+      - SPARK_MODE=worker
+      - SPARK_MASTER=spark://spark-master:7077
+    command: ["/opt/spark/bin/spark-class", "org.apache.spark.deploy.worker.Worker", "spark://spark-master:7077"]
+    volumes:
+      - C:/Users/mukul/OneDrive/Desktop/man/P2/spark-cluster-project:/opt/spark/work-dir
+      - C:/Users/mukul/OneDrive/Desktop/man/P2/spark-cluster-project/scripts:/opt/spark/work-dir/scripts
+
+  spark-worker-2:
+    build: .
+    image: spark-with-libs
+    container_name: spark-worker-2
+    working_dir: /opt/spark/work-dir
+    depends_on:
+      - spark-master
+    environment:
+      - SPARK_MODE=worker
+      - SPARK_MASTER=spark://spark-master:7077
+    command: ["/opt/spark/bin/spark-class", "org.apache.spark.deploy.worker.Worker", "spark://spark-master:7077"]
+    volumes:
+      - C:/Users/mukul/OneDrive/Desktop/man/P2/spark-cluster-project:/opt/spark/work-dir
+      - C:/Users/mukul/OneDrive/Desktop/man/P2/spark-cluster-project/scripts:/opt/spark/work-dir/scripts
